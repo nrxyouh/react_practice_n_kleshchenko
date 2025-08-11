@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
-// eslint-disable-next-line no-unused-vars
 import React, { useState } from 'react';
 import './App.scss';
+import cn from 'classnames';
 
 import usersFromServer from './api/users';
 import categoriesFromServer from './api/categories';
@@ -16,7 +16,21 @@ const productsUprepared = productsFromServer.map(product => {
   return { ...product, user, category };
 });
 
-export const App = () => (
+// function prepareProducts(products, filterUserId) {
+//   let productsPrepared = [...products];
+
+//   if (filterUserId && filterUserId > -1) {
+//     productsPrepared = productsPrepared.filter(product => {
+//       return product.user.id === filterUserId;
+//     });
+//   }
+
+//   return productsPrepared;
+// }
+
+export const App = () => {
+  const [filterUserId, setFilterUserId] = useState(-1);
+
   <div className="section">
     <div className="container">
       <h1 className="title">Product Categories</h1>
@@ -26,21 +40,26 @@ export const App = () => (
           <p className="panel-heading">Filters</p>
 
           <p className="panel-tabs has-text-weight-bold">
-            <a data-cy="FilterAllUsers" href="#/">
+            <a
+              data-cy="FilterAllUsers"
+              href="#/"
+              className={cn({ 'is-active': filterUserId === -1 })}
+              onClick={() => setFilterUserId(-1)}
+            >
               All
             </a>
 
-            <a data-cy="FilterUser" href="#/">
-              User 1
-            </a>
-
-            <a data-cy="FilterUser" href="#/" className="is-active">
-              User 2
-            </a>
-
-            <a data-cy="FilterUser" href="#/">
-              User 3
-            </a>
+            {usersFromServer.map(({ id, name }) => (
+              <a
+                key={id}
+                data-cy="FilterUser"
+                href="#/"
+                className={cn({ 'is-active': filterUserId === id })}
+                onClick={() => setFilterUserId(id)}
+              >
+                {name}
+              </a>
+            ))}
           </p>
 
           <div className="panel-block">
@@ -175,10 +194,8 @@ export const App = () => (
               <td className="has-text-weight-bold" data-cy="ProductId">
                 1
               </td>
-
               <td data-cy="ProductName">Milk</td>
               <td data-cy="ProductCategory">🍺 - Drinks</td>
-
               <td data-cy="ProductUser" className="has-text-link">
                 Max
               </td>
@@ -213,5 +230,5 @@ export const App = () => (
         </table>
       </div>
     </div>
-  </div>
-);
+  </div>;
+};
