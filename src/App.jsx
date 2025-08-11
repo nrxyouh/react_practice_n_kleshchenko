@@ -1,17 +1,20 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
-import React from 'react';
+// eslint-disable-next-line no-unused-vars
+import React, { useState } from 'react';
 import './App.scss';
 
-// import usersFromServer from './api/users';
-// import categoriesFromServer from './api/categories';
-// import productsFromServer from './api/products';
+import usersFromServer from './api/users';
+import categoriesFromServer from './api/categories';
+import productsFromServer from './api/products';
+// eslint-disable-next-line no-unused-vars
+const productsUprepared = productsFromServer.map(product => {
+  const category = categoriesFromServer.find(
+    ({ id }) => id === product.categoryId,
+  );
+  const user = usersFromServer.find(({ id }) => id === category.ownerId);
 
-// const products = productsFromServer.map((product) => {
-//   const category = null; // find by product.categoryId
-//   const user = null; // find by category.ownerId
-
-//   return null;
-// });
+  return { ...product, user, category };
+});
 
 export const App = () => (
   <div className="section">
