@@ -16,12 +16,28 @@ const productsUprepared = productsFromServer.map(product => {
   return { ...product, user, category };
 });
 
-function prepareProducts(products, filterUserId) {
+function prepareProducts(products, search, filterUserId, filterCategoryIds) {
   let productsPrepared = [...products];
+
+  if (search) {
+    const searchFormatted = search.toLowerCase().trim();
+
+    productsPrepared = productsPrepared.filter(product => {
+      const nameFormatted = product.name.toLowerCase();
+
+      return nameFormatted.includes(searchFormatted);
+    });
+  }
 
   if (filterUserId && filterUserId > -1) {
     productsPrepared = productsPrepared.filter(product => {
       return product.user.id === filterUserId;
+    });
+  }
+
+  if (filterCategoryIds && filterCategoryIds.length > 0) {
+    productsPrepared = productsPrepared.filter(product => {
+      return filterCategoryIds.includes(product.category.id);
     });
   }
 
@@ -30,9 +46,35 @@ function prepareProducts(products, filterUserId) {
 
 export const App = () => {
   const [filterUserId, setFilterUserId] = useState(-1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategoryIds, setFilterCategoryIds] = useState([]);
 
-  // Переносимо виклик функції всередину компонента
-  const productsPrepared = prepareProducts(productsUprepared, filterUserId);
+  function updateCategoriesFilter(categoryId) {
+    if (!categoryId) {
+      setFilterCategoryIds([]);
+
+      return;
+    }
+
+    const categories = [...filterCategoryIds];
+
+    if (categories.includes(categoryId)) {
+      const index = categories.indexOf(categoryId);
+
+      categories.splice(index, 1);
+    } else {
+      categories.push(categoryId);
+    }
+
+    setFilterCategoryIds(categories);
+  }
+
+  const productsPrepared = prepareProducts(
+    productsUprepared,
+    searchQuery,
+    filterUserId,
+    filterCategoryIds,
+  );
 
   return (
     <div className="section">
@@ -73,21 +115,24 @@ export const App = () => {
                   type="text"
                   className="input"
                   placeholder="Search"
-                  value="qwe"
+                  value={searchQuery}
+                  onChange={event => setSearchQuery(event.target.value)}
                 />
 
                 <span className="icon is-left">
                   <i className="fas fa-search" aria-hidden="true" />
                 </span>
 
-                <span className="icon is-right">
-                  {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-                  <button
-                    data-cy="ClearButton"
-                    type="button"
-                    className="delete"
-                  />
-                </span>
+                {searchQuery && (
+                  <span className="icon is-right">
+                    <button
+                      data-cy="ClearButton"
+                      type="button"
+                      className="delete"
+                      onClick={() => setSearchQuery('')}
+                    />
+                  </span>
+                )}
               </p>
             </div>
 
@@ -95,33 +140,27 @@ export const App = () => {
               <a
                 href="#/"
                 data-cy="AllCategories"
-                className="button is-success mr-6 is-outlined"
+                className={cn('button is-success mr-6', {
+                  'is-outlined': filterCategoryIds.length > 0,
+                })}
+                onClick={() => updateCategoriesFilter()}
               >
                 All
               </a>
 
-              <a
-                data-cy="Category"
-                className="button mr-2 my-1 is-info"
-                href="#/"
-              >
-                Category 1
-              </a>
-
-              <a data-cy="Category" className="button mr-2 my-1" href="#/">
-                Category 2
-              </a>
-
-              <a
-                data-cy="Category"
-                className="button mr-2 my-1 is-info"
-                href="#/"
-              >
-                Category 3
-              </a>
-              <a data-cy="Category" className="button mr-2 my-1" href="#/">
-                Category 4
-              </a>
+              {categoriesFromServer.map(({ id, title }) => (
+                <a
+                  key={id}
+                  data-cy="Category"
+                  href="#/"
+                  className={cn('button mr-2 my-1', {
+                    'is-info': filterCategoryIds.includes(id),
+                  })}
+                  onClick={() => updateCategoriesFilter(id)}
+                >
+                  {title}
+                </a>
+              ))}
             </div>
 
             <div className="panel-block">
